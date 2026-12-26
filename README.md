@@ -1,75 +1,72 @@
-# React + TypeScript + Vite
+# react-core-router
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A hands-on workbook for **core React with TypeScript**: hooks in depth, React Router, TanStack Query and Tailwind CSS.
 
-Currently, two official plugins are available:
+## Chapters
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Part | Topic                                                                              | Status      |
+| ---- | ---------------------------------------------------------------------------------- | ----------- |
+| 1    | Hooks in depth: `useReducer`, `useContext`, `useMemo`, `useCallback`, custom hooks | In progress |
+| 2    | React Router: nested routes, params, protected routes, loaders                     | Up next     |
+| 3    | TanStack Query: `useQuery`, `useMutation`, caching                                 | Up next     |
+| 4    | Tailwind CSS                                                                       | Up next     |
 
-## React Compiler
+After this: a separate project repo, **tv-show-explorer** (search, routing, caching, deployed).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Currently learning
 
-## Expanding the ESLint configuration
+- Part 1: Hooks in depth
+  - Topic 1: `useReducer` with typed actions (done)
+  - Topic 2: `useContext` (next)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Key points
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Part 1: Hooks in depth
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+<details>
+<summary>Topic 1: useReducer</summary>
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- **Reducer**: a pure function `(state, action) => newState`. `dispatch(action)` tells it what happened. It never changes the old state and has no random numbers, dates or network calls inside.
+- **Typed actions**: a union of objects with a `type` field, such as `{ type: "add"; title: string } | { type: "clearDone" }`. Only some actions carry extra data, and checking `action.type` tells TypeScript which fields exist.
+- **Exhaustive `switch`**: end with `default: return assertNever(action)`, where `assertNever(value: never): never`. If a case is missing, TypeScript reports that the leftover action can't be assigned to `never`.
+- **Inference**: `useReducer(reducer, initialState)` works out the state and action types from the reducer. Calling it with one argument is an error.
+- **Keep the id in the state**: store `nextId` in the state, so the reducer never needs `Math.random` or `Date.now`.
+- **StrictMode**: in development React calls the reducer twice for each dispatch to catch impure reducers. It doesn't happen in a production build.
+- **Passing `dispatch`**: type the prop as `Dispatch<TodoAction>`, so a child can only send valid actions.
+- **`useState` or `useReducer`**: use a reducer when several updates belong together and you want the rules in one place. Keep simple things, such as the text being typed, in `useState`.
+
+</details>
+
+## Tech
+
+React, TypeScript, Vite, ESLint. Router, TanStack Query and Tailwind CSS are added in later parts.
+
+## Project layout
 
 ```
+react-core-router/
+├── src/
+│   ├── main.tsx                  app entry (from the Vite template)
+│   ├── App.tsx                   tabbed page: one tab per chapter
+│   ├── index.css                 template styles
+│   └── workbook/
+│       ├── chapters.ts           the list of chapters (one line per tab)
+│       └── 01-hooks/
+│           ├── Hooks.tsx         the Part 1 page, one section per topic
+│           └── Reducer.tsx       Topic 1: useReducer with typed actions
+├── package.json
+├── tsconfig.json
+└── README.md
+```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Run the app
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Needs Node 22.22 or newer (React Router v8).
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev        # start the dev server
+npx tsc -b         # type-check (npm run dev does not do this)
+npm run lint       # lint
+npm run build      # type-check and build for production
 ```
