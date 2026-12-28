@@ -2,12 +2,13 @@
 // One page for the whole part. Each topic is its own file in this folder.
 //
 //   Topic 1  useReducer        Reducer.tsx
-//   Topic 2  useContext        (next)
+//   Topic 2  useContext        Context.tsx
 //   Topic 3  useMemo / useCallback
 //   Topic 4  custom hooks
 
 import type { ReactNode } from "react";
 import Reducer from "./Reducer";
+import Context from "./Context";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -31,6 +32,9 @@ function Hooks() {
       <h2>Part 1: Hooks in depth</h2>
       <Section title="Topic 1: useReducer">
         <Reducer />
+      </Section>
+      <Section title="Topic 2: useContext">
+        <Context />
       </Section>
     </div>
   );
