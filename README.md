@@ -17,7 +17,8 @@ After this: a separate project repo, **tv-show-explorer** (search, routing, cach
 
 - Part 1: Hooks in depth
   - Topic 1: `useReducer` with typed actions (done)
-  - Topic 2: `useContext` (next)
+  - Topic 2: `useContext` with types (done)
+  - Topic 3: `useMemo` and `useCallback` (next)
 
 ## Key points
 
@@ -34,6 +35,20 @@ After this: a separate project repo, **tv-show-explorer** (search, routing, cach
 - **StrictMode**: in development React calls the reducer twice for each dispatch to catch impure reducers. It doesn't happen in a production build.
 - **Passing `dispatch`**: type the prop as `Dispatch<TodoAction>`, so a child can only send valid actions.
 - **`useState` or `useReducer`**: use a reducer when several updates belong together and you want the rules in one place. Keep simple things, such as the text being typed, in `useState`.
+
+</details>
+
+<details>
+<summary>Part 1, Topic 2: useContext</summary>
+
+- **Why context**: it lets a component deep in the tree read a value directly, without passing it as a prop through every component in between (prop drilling).
+- **The three steps**: `createContext(...)` to make it, `<MyContext value={...}>` to provide a value (older code writes `<MyContext.Provider value={...}>`), and `useContext(MyContext)` to read it.
+- **No good default**: `createContext<T>(defaultValue)` needs a starting value, but a real app has none. Don't fake one with `{} as T`. Use `createContext<T | null>(null)` instead.
+- **Read it through a custom hook**: `function useTheme(): ThemeContextValue` calls `useContext`, throws a clear error if the value is `null`, and returns the value. Its return type has no `null`, so every reader gets the clean type.
+- **Provider owns the state**: `ThemeProvider` holds `useState<Theme>` and shares `{ theme, toggleTheme }`. Provider props are typed `{ children: ReactNode }`.
+- **Two contexts for one reducer**: put the state and `dispatch` in separate contexts (`Dispatch<FavAction>` for the second). A component that only dispatches does not re-render when the state changes.
+- **New object on every render**: `value={{ theme, toggleTheme }}` is a new object each time, so every reader re-renders when the provider does. `useMemo` and `useCallback` (Topic 3) keep it steady.
+- **Real apps use several files**: put the context, the provider and the hook in separate files. A file that exports a component and a hook breaks Vite's fast refresh, and the template's ESLint rule reports it.
 
 </details>
 
@@ -54,6 +69,7 @@ react-core-router/
 │       └── 01-hooks/
 │           ├── Hooks.tsx         the Part 1 page, one section per topic
 │           └── Reducer.tsx       Topic 1: useReducer with typed actions
+│           ├── Context.tsx       Topic 2: useContext with types
 ├── package.json
 ├── tsconfig.json
 └── README.md

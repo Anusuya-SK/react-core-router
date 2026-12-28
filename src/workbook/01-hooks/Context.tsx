@@ -153,9 +153,10 @@ type FavAction = { type: "toggle"; name: string } | { type: "clear" };
 function favReducer(state: string[], action: FavAction): string[] {
   switch (action.type) {
     case "toggle":
+      // If name exsists mean remove from fav
       if (state.includes(action.name)) {
         return state.filter((n) => n !== action.name);
-      }
+      } // else add to fav
       return [...state, action.name];
     case "clear":
       return [];
@@ -186,7 +187,11 @@ function useFavDispatch() {
 // Step 6: the owner (FavProvider)
 function FavProvider({ children }: { children: ReactNode }) {
   const [favs, dispatch] = useReducer(favReducer, []);
+
   return (
+    // Each Provider broadcasts one channel to everything inside it
+    // Nesting is only how JSX wraps one thing around another. It doesn't mean "dispatch belongs to state."
+    // We could swap the order and it would work the same
     <FavStateContext value={favs}>
       <FavDispatchContext value={dispatch}>{children}</FavDispatchContext>
     </FavStateContext>
@@ -255,6 +260,35 @@ function FavDemo() {
     </div>
   );
 }
+
+// ============================================================
+// STORY MAP (the regulars' wall in the pizza shop)
+// ------------------------------------------------------------
+// string[]                 -> the regulars' wall (list of favourite names)
+// FavAction                -> the allowed slips: "toggle" or "clear"
+// favReducer               -> the clerk with a rulebook (wall + slip = new wall)
+// assertNever              -> the inspector: "a slip with no rule is an emergency"
+// FavStateContext          -> channel A: broadcasts the wall (read only)
+// FavDispatchContext       -> channel B: broadcasts the slip box (dispatch)
+// useFavState              -> a worker tuning in to channel A
+// useFavDispatch           -> a worker tuning in to channel B
+// FavProvider              -> the owner: holds the wall and runs both channels
+// ShowRow                  -> reads the wall AND drops slips
+// FavCount                 -> only reads the wall
+// ClearFavs                -> only drops slips, never looks at the wall
+// ============================================================
+
+// ============================================================
+// ORDER OF EVENTS (click "Add to favourites" on Severance)
+// ------------------------------------------------------------
+// 1. You click: dispatch({ type: "toggle", name: "Severance" }) drops the slip in the box
+// 2. React calls favReducer([], slip)
+// 3. The clerk sees "toggle", the name is not on the wall, returns ["Severance"]
+// 4. FavProvider re-renders with the new wall
+// 5. Channel A broadcasts the new wall: ShowRow and FavCount re-render
+// 6. Channel B's value (dispatch) is the same function, so ClearFavs is not told anything
+// 7. Button now says "Remove from favourites", count says "Favourites: 1 (Severance)"
+// ============================================================
 
 // =====================================================================
 // 5. The page
