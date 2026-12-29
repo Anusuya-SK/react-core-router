@@ -3,12 +3,13 @@
 //
 //   Topic 1  useReducer        Reducer.tsx
 //   Topic 2  useContext        Context.tsx
-//   Topic 3  useMemo / useCallback
+//   Topic 3  useMemo / useCallback    Memo.tsx
 //   Topic 4  custom hooks
 
 import type { ReactNode } from "react";
 import Reducer from "./Reducer";
 import Context from "./Context";
+import Memo from "./Memo";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -35,6 +36,9 @@ function Hooks() {
       </Section>
       <Section title="Topic 2: useContext">
         <Context />
+      </Section>
+      <Section title="Topic 3: useMemo, useCallback and memo">
+        <Memo />
       </Section>
     </div>
   );
