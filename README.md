@@ -18,14 +18,15 @@ After this: a separate project repo, **tv-show-explorer** (search, routing, cach
 - Part 1: Hooks in depth
   - Topic 1: `useReducer` with typed actions (done)
   - Topic 2: `useContext` with types (done)
-  - Topic 3: `useMemo` and `useCallback` (next)
+  - Topic 3: `useMemo`, `useCallback` and `memo` (done)
+  - Topic 4: custom hooks, `useLocalStorage` and `useDebounce` (next)
 
 ## Key points
 
 ### Part 1: Hooks in depth
 
 <details>
-<summary>Topic 1: useReducer</summary>
+<summary>Part 1, Topic 1: useReducer</summary>
 
 - **Reducer**: a pure function `(state, action) => newState`. `dispatch(action)` tells it what happened. It never changes the old state and has no random numbers, dates or network calls inside.
 - **Typed actions**: a union of objects with a `type` field, such as `{ type: "add"; title: string } | { type: "clearDone" }`. Only some actions carry extra data, and checking `action.type` tells TypeScript which fields exist.
@@ -52,6 +53,71 @@ After this: a separate project repo, **tv-show-explorer** (search, routing, cach
 
 </details>
 
+<details>
+<summary>Part 1, Topic 3: useMemo, useCallback and memo</summary>
+
+- `useMemo(() => value, [deps])` remembers a calculated value and only recalculates when something in `[deps]` changes.
+- `useCallback(fn, [deps])` remembers a function, so it keeps the same identity between renders.
+- `memo(Component)` skips re-rendering a component when its props are the same as last time.
+- `memo` alone is not enough if you pass a new function each render. The prop looks "changed" every time, so wrap the function in `useCallback`.
+- A context value that is a new object each render re-renders every reader. Build it with `useMemo` (and `useCallback` for its functions) to keep it steady.
+- Stale dependency trap: if a callback uses `count` but the list is `[]`, it keeps the old `count`. Always list everything the function uses, and trust the ESLint `exhaustive-deps` warning.
+- These hooks are a speed tool, not a requirement. Add them when you can see a real problem, not everywhere.
+- Both `useMemo` and `useCallback` require the dependency array, and TypeScript errors if you leave it out.
+- `memo` props are still type-checked: a missing or wrong-typed prop (like `(id: string) => void` instead of `(id: number) => void`) is a compile error.
+
+</details>
+
+## React performance hooks: quick reference
+
+### Overview
+
+| Tool          | Type          | What it does                       | Compares         | Runs when                  |
+| ------------- | ------------- | ---------------------------------- | ---------------- | -------------------------- |
+| `useMemo`     | Hook          | Caches a **calculated value**      | Dependency array | During render              |
+| `useCallback` | Hook          | Caches a **function**              | Dependency array | During render              |
+| `memo`        | Wrapper (HOC) | Skips re-rendering a **component** | Props (shallow)  | When the parent re-renders |
+| `useEffect`   | Hook          | Runs a **side effect**             | Dependency array | After render               |
+
+### `useMemo` vs `useEffect`
+
+|                                 | `useMemo`                                              | `useEffect`                                       |
+| ------------------------------- | ------------------------------------------------------ | ------------------------------------------------- |
+| Purpose                         | Compute derived data                                   | Sync with the outside world                       |
+| Runs                            | During render                                          | After render (after paint)                        |
+| Returns                         | A value used in JSX                                    | Nothing (or a cleanup function)                   |
+| Must be pure                    | Yes                                                    | No                                                |
+| Typical uses                    | Filtering or sorting a big list, expensive calculation | Fetching data, timers, subscriptions, DOM changes |
+| Performance tool                | Yes                                                    | No                                                |
+| Set state inside to derive data | Not needed                                             | Avoid: causes an extra render                     |
+
+### `memo` vs `useMemo`
+
+|                | `memo`                                 | `useMemo`                                 |
+| -------------- | -------------------------------------- | ----------------------------------------- |
+| What is it     | Wrapper around a component             | Hook used inside a component              |
+| What it caches | Rendered output of the component       | A calculated value                        |
+| What it checks | Props                                  | Dependency array                          |
+| Effect         | Skips re-render if props are unchanged | Skips recalculation if deps are unchanged |
+| Example        | `const Row = memo(RowBase)`            | `useMemo(() => filter(items, q), [q])`    |
+
+### When to use which
+
+| You want to...                                              | Use           |
+| ----------------------------------------------------------- | ------------- |
+| Avoid repeating an expensive calculation                    | `useMemo`     |
+| Fetch data, start a timer, add an event listener            | `useEffect`   |
+| Stop a child re-rendering when its props are unchanged      | `memo`        |
+| Keep a function reference stable for a `memo` child         | `useCallback` |
+| Keep an object or array reference stable for a `memo` child | `useMemo`     |
+
+### Rules of thumb
+
+- If a value can be worked out from props and state, calculate it during render. Do not use `useEffect` plus `setState` for it.
+- `memo` only helps if the props are actually stable. New functions, objects, or arrays created on every render defeat it, so pair it with `useCallback` or `useMemo`.
+- `useMemo`, `useCallback`, and `memo` are performance hints. The code must still be correct without them.
+- Add them after you measure or notice slowness, not by default.
+
 ## Tech
 
 React, TypeScript, Vite, ESLint. Router, TanStack Query and Tailwind CSS are added in later parts.
@@ -70,6 +136,7 @@ react-core-router/
 │           ├── Hooks.tsx         the Part 1 page, one section per topic
 │           └── Reducer.tsx       Topic 1: useReducer with typed actions
 │           ├── Context.tsx       Topic 2: useContext with types
+│           ├── Memo.tsx          Topic 3: useMemo, useCallback, memo, steady context values
 ├── package.json
 ├── tsconfig.json
 └── README.md
