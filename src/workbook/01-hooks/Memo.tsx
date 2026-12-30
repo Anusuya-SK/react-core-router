@@ -58,6 +58,7 @@ function SearchList() {
 
   // Pretend filtering is expensive. It runs when `query` changes, and NOT when
   // `clicks` changes. The type of `matches` is worked out: Item[].
+  // Can add dependency list not only one like-[theme, toggle]
   const matches = useMemo(() => {
     console.log("filtering...");
     return ITEMS.filter((item) =>
@@ -202,7 +203,7 @@ function PlainThemeProvider({ children }: { children: ReactNode }) {
   // New object and new function on every render
   const value: ThemeValue = {
     theme,
-    toggle: () => setTheme((t) => (t === "light" ? "dark" : "light")),
+    toggle: () => setTheme((t) => (t === "light" ? "dark" : "light")), // A function written inline is a new function each render
   };
   return <PlainThemeContext value={value}>{children}</PlainThemeContext>;
 }
@@ -211,6 +212,8 @@ function PlainThemeProvider({ children }: { children: ReactNode }) {
 function StableThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("light");
 
+  // A function written inline is a new function each render, so memo sees a changed prop.
+  // Wrap it in useCallback to keep it the same.
   const toggle = useCallback(
     () => setTheme((t) => (t === "light" ? "dark" : "light")),
     [],
