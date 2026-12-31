@@ -6,8 +6,8 @@ A hands-on workbook for **core React with TypeScript**: hooks in depth, React Ro
 
 | Part | Topic                                                                              | Status      |
 | ---- | ---------------------------------------------------------------------------------- | ----------- |
-| 1    | Hooks in depth: `useReducer`, `useContext`, `useMemo`, `useCallback`, custom hooks | In progress |
-| 2    | React Router: nested routes, params, protected routes, loaders                     | Up next     |
+| 1    | Hooks in depth: `useReducer`, `useContext`, `useMemo`, `useCallback`, custom hooks | Done        |
+| 2    | React Router: nested routes, params, protected routes, loaders                     | In progress |
 | 3    | TanStack Query: `useQuery`, `useMutation`, caching                                 | Up next     |
 | 4    | Tailwind CSS                                                                       | Up next     |
 
@@ -15,11 +15,12 @@ After this: a separate project repo, **tv-show-explorer** (search, routing, cach
 
 ## Currently learning
 
-- Part 1: Hooks in depth
-  - Topic 1: `useReducer` with typed actions (done)
-  - Topic 2: `useContext` with types (done)
-  - Topic 3: `useMemo`, `useCallback` and `memo` (done)
-  - Topic 4: custom hooks, `useLocalStorage` and `useDebounce` (next)
+- Part 1: Hooks in depth (done)
+  - Topic 1: `useReducer` with typed actions
+  - Topic 2: `useContext` with types
+  - Topic 3: `useMemo`, `useCallback` and `memo`
+  - Topic 4: custom hooks, `useLocalStorage` and `useDebounce`
+- Part 2: React Router (In progress)
 
 ## Key points
 
@@ -65,6 +66,21 @@ After this: a separate project repo, **tv-show-explorer** (search, routing, cach
 - These hooks are a speed tool, not a requirement. Add them when you can see a real problem, not everywhere.
 - Both `useMemo` and `useCallback` require the dependency array, and TypeScript errors if you leave it out.
 - `memo` props are still type-checked: a missing or wrong-typed prop (like `(id: string) => void` instead of `(id: number) => void`) is a compile error.
+
+</details>
+
+<details>
+<summary>Part 1, Topic 4: custom hooks</summary>
+
+- A custom hook is a normal function whose name starts with `use` and that calls other hooks inside.
+- It shares the code, not the data. Each component that calls it gets its own state. To share the data itself, use context.
+- Hooks go in their own `.ts` file (no JSX). Putting a hook and a component in one file makes the `react-refresh` lint rule report an error.
+- `useLocalStorage<T>(key, initial, isValid)` works like `useState` but saves to localStorage. `<T>` is a placeholder for whatever type you store.
+- `JSON.parse` returns `any`, so the hook takes a type guard (`isValid`) and only trusts saved data that passes it. Corrupt data falls back to the initial value.
+- The hook returns React's own setter, so the updater form `setVisits((v) => v + 1)` still works.
+- Return a tuple (`readonly [T, Dispatch<SetStateAction<T>>]`) so callers can name the two parts themselves. Destructuring a third item is a compile error.
+- `useDebounce<T>(value, delay)` returns the value only after it stops changing. The cleanup (`clearTimeout`) cancels the old timer on every change. That cancelling is the whole trick.
+- Calling `setState` straight inside an effect body triggers the `set-state-in-effect` lint rule. Calling it inside a timer or callback is fine.
 
 </details>
 
@@ -127,16 +143,19 @@ React, TypeScript, Vite, ESLint. Router, TanStack Query and Tailwind CSS are add
 ```
 react-core-router/
 ├── src/
-│   ├── main.tsx                  app entry (from the Vite template)
-│   ├── App.tsx                   tabbed page: one tab per chapter
-│   ├── index.css                 template styles
+│   ├── main.tsx                   app entry (from the Vite template)
+│   ├── App.tsx                    tabbed page: one tab per chapter
+│   ├── index.css                  template styles
 │   └── workbook/
-│       ├── chapters.ts           the list of chapters (one line per tab)
+│       ├── chapters.ts            the list of chapters (one line per tab)
 │       └── 01-hooks/
-│           ├── Hooks.tsx         the Part 1 page, one section per topic
-│           └── Reducer.tsx       Topic 1: useReducer with typed actions
-│           ├── Context.tsx       Topic 2: useContext with types
-│           ├── Memo.tsx          Topic 3: useMemo, useCallback, memo, steady context values
+│           ├── Hooks.tsx          the Part 1 page, one section per topic
+│           ├── Reducer.tsx        Topic 1: useReducer with typed actions
+│           ├── Context.tsx        Topic 2: useContext with types
+│           ├── Memo.tsx           Topic 3: useMemo, useCallback, memo, steady context values
+│           ├── Custom.tsx         Topic 4: demo page for custom hooks
+│           ├── useLocalStorage.ts Topic 4: useState that survives a reload
+│           └── useDebounce.ts     Topic 4: value that updates after you stop typing
 ├── package.json
 ├── tsconfig.json
 └── README.md
