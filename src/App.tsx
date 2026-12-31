@@ -1,72 +1,49 @@
 // ============================================================
-// App: one page, one tab for each chapter.
-// Click a tab to switch chapters. The last tab you used is remembered,
-// so the page reopens where you left off.
+// ORDER OF EVENTS (3 of 4): App.tsx, the outer frame
+//
+// The router found a match, and App is the outer part of it.
+// App runs and draws two things:
+//   1. The nav: one <NavLink> per chapter. NavLink changes the address bar
+//      WITHOUT reloading, and tells us if it is the current page (isActive).
+//   2. <Outlet />: an empty slot. The router puts the matching inner
+//      page here (Hooks, Routing or NotFound).
+//
+// When you click another link, App stays. Only what is inside
+// <Outlet /> changes.
+//
+// Previous: router.tsx   |   Next: the page inside the Outlet,
+// for example workbook/02-router/Routing.tsx
 // ============================================================
-
-import { useState } from "react";
-import type { CSSProperties } from "react";
+import { NavLink, Outlet } from "react-router";
 import { CHAPTERS } from "./workbook/chapters.ts";
-import type { ChapterId } from "./workbook/chapters.ts";
-
-const STORAGE_KEY = "core-router-chapter";
-
-const isChapterId = (x: unknown): x is ChapterId =>
-  CHAPTERS.some((chapter) => chapter.id === x);
-
-const readSavedChapter = (): ChapterId => {
-  try {
-    const saved: unknown = localStorage.getItem(STORAGE_KEY);
-    if (isChapterId(saved)) return saved;
-  } catch {
-    // storage can be blocked (private window): fall through to the default
-  }
-  return CHAPTERS[CHAPTERS.length - 1].id;
-};
-
-// CSSProperties is the type of a style object: a typo like fontWeigth is an error.
-const tabStyle = (active: boolean): CSSProperties => ({
-  padding: "8px 14px",
-  marginRight: 6,
-  cursor: "pointer",
-  fontWeight: active ? "bold" : "normal",
-  borderBottom: active ? "3px solid currentColor" : "3px solid transparent",
-});
 
 const App = () => {
-  // useState<ChapterId> (not string), so only a real chapter id can be stored.
-  // Passing the function itself (no parentheses) makes React call it once, on the first render.
-  const [current, setCurrent] = useState<ChapterId>(readSavedChapter);
-
-  const select = (id: ChapterId): void => {
-    setCurrent(id);
-    try {
-      localStorage.setItem(STORAGE_KEY, id);
-    } catch {
-      // ignore: the tab still switches, it just will not be remembered
-    }
-  };
-
-  const chapter = CHAPTERS.find((c) => c.id === current) ?? CHAPTERS[0];
-  const Current = chapter.component;
-
   return (
     <div>
       <nav aria-label="Chapters" style={{ padding: "12px 12px 0" }}>
         {CHAPTERS.map((c) => (
-          <button
-            type="button"
+          <NavLink
             key={c.id}
-            onClick={() => select(c.id)}
-            style={tabStyle(c.id === current)}
-            aria-current={c.id === current ? "page" : undefined}
+            to={`/${c.id}`}
+            // NavLink tells you if it is the current page. The function gets { isActive }.
+            style={({ isActive }) => ({
+              display: "inline-block",
+              padding: "8px 14px",
+              marginRight: 6,
+              marginBottom: 20,
+              textDecoration: "none",
+              fontWeight: isActive ? "bold" : "normal",
+              borderBottom: isActive
+                ? "3px solid currentColor"
+                : "3px solid transparent",
+            })}
           >
             {c.title}
-          </button>
+          </NavLink>
         ))}
       </nav>
       <main>
-        <Current />
+        <Outlet />
       </main>
     </div>
   );
