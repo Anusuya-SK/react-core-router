@@ -1,32 +1,39 @@
 // ============================================================
-// ORDER OF EVENTS (2 of 4): router.tsx, the route list
+// ORDER OF EVENTS (2 of 7): router.tsx, the route list (outer part)
 //
 // This file is only a list: "this address -> this component".
 // It does not run anything. RouterProvider (main.tsx) reads it.
 //
-//   /          -> App is the outer frame, and the "/" index line sends you to /hooks
-//   /hooks     -> App (outer) + Hooks (inner)
-//   /router    -> App (outer) + Routing (inner)
-//   /anything  -> App (outer) + NotFound (inner)
+//   /                      -> App, and the "/" index line sends you to /hooks
+//   /hooks                 -> App + Hooks
+//   /router                -> App + Routing
+//   /router/shows/3        -> App + Routing + (routes.tsx continues from here)
+//   /anything              -> App + NotFound
 //
 // How to read it:
 //   - `children` means "these go INSIDE the parent". The parent (App)
 //     has an <Outlet /> where the matching child is placed.
-//   - So for /router the router builds: <App><Routing /></App>
-//   - Every chapter in CHAPTERS becomes a route at /<id> automatically.
+//   - Every chapter in CHAPTERS becomes a route at /<id>. A chapter can bring
+//     its own `children` (the "router" chapter does: see routes.tsx).
 //
-// Previous: main.tsx   |   Next: App.tsx (the outer frame)
+// Previous: main.tsx   |   Next: routes.tsx (the inner part), then App.tsx
 // ============================================================
 import { createBrowserRouter, Navigate } from "react-router";
 import type { RouteObject } from "react-router";
 import App from "./App.tsx";
 import NotFound from "./NotFound.tsx";
 import { CHAPTERS } from "./workbook/chapters.ts";
+import type { Chapters } from "./workbook/chapters.ts";
 
 // One route for each chapter. `path` has no slash: it is relative to its parent.
-const chapterRoutes: RouteObject[] = CHAPTERS.map((c) => ({
+// CHAPTERS keeps exact ids ("hooks"), so not every entry has `children`.
+// Widening it to readonly Chapter[] lets us read c.children (it is optional).
+const chapters: readonly Chapters[] = CHAPTERS;
+
+const chapterRoutes: RouteObject[] = chapters.map((c) => ({
   path: c.id,
   Component: c.Component,
+  children: c.children,
 }));
 
 export const router = createBrowserRouter([
