@@ -20,7 +20,9 @@ After this: a separate project repo, **tv-show-explorer** (search, routing, cach
   - Topic 2: `useContext` with types
   - Topic 3: `useMemo`, `useCallback` and `memo`
   - Topic 4: custom hooks, `useLocalStorage` and `useDebounce`
-- Part 2: React Router (In progress)
+- Part 2: React Router
+  - Topic 1: routes, links, layout and `useNavigate` (done)
+  - Topic 2: nested routes and params (next)
 
 ## Key points
 
@@ -84,6 +86,27 @@ After this: a separate project repo, **tv-show-explorer** (search, routing, cach
 
 </details>
 
+### Part 2: React Router
+
+<details>
+<summary>Part 2, Topic 1: routes, links, layout and navigate</summary>
+
+- A single-page app has one HTML file. The router decides which component to show from the URL, without reloading.
+- `router.tsx` is the route table: "this URL shows this component". `createBrowserRouter` builds it, and `RouterProvider` (from `react-router/dom`) runs it.
+- `<Link to="...">` changes the page without a reload, so React state survives. A plain `<a href>` reloads the whole app and state is lost.
+- `<NavLink>` is a `Link` that knows if it is the current page. Its `style` or `className` can be a function that receives `{ isActive }`.
+- A layout route (`App.tsx`) draws the shared part, like the nav. `<Outlet />` is the hole where the matching child page appears.
+- A route with `index: true` matches the parent's exact path. `<Navigate to="/hooks" replace />` redirects, and `replace` keeps the old URL out of the Back button history.
+- The path `"*"` matches any URL nothing else matched. Use it for the "Page not found" page.
+- `useNavigate()` changes the page from code, for example after a form is saved. `navigate(-1)` goes back, and `{ replace: true }` swaps the current history entry.
+- In JSX, writing just `replace` is the same as `replace={true}`
+- `useLocation()` gives `pathname` and `search`. The URL is state you can share: `/router?view=b` opens the same view for anyone.
+- Every chapter in `CHAPTERS` becomes a route and a nav link, so adding a chapter needs only one line.
+- TypeScript checks `to` (it must be a path string or object, and it is required) and `isActive`. It cannot check that a path matches a real route, so a typo lands on the "not found" page.
+- A file that exports a component and something else (like the router) breaks fast refresh, so `NotFound` lives in its own file.
+
+</details>
+
 ## React performance hooks: quick reference
 
 ### Overview
@@ -136,26 +159,31 @@ After this: a separate project repo, **tv-show-explorer** (search, routing, cach
 
 ## Tech
 
-React, TypeScript, Vite, ESLint. Router, TanStack Query and Tailwind CSS are added in later parts.
+React, TypeScript, Vite, ESLint. Router, React Router 8, TanStack Query and Tailwind CSS are added in later parts.
 
 ## Project layout
 
 ```
 react-core-router/
 ├── src/
-│   ├── main.tsx                   app entry (from the Vite template)
-│   ├── App.tsx                    tabbed page: one tab per chapter
+│   ├── main.tsx                   app entry: starts the router (RouterProvider)
+│   ├── router.tsx                 route table: URL -> page
+│   ├── App.tsx                    layout: nav links + <Outlet />
+│   ├── NotFound.tsx               page for the "*" route
 │   ├── index.css                  template styles
 │   └── workbook/
-│       ├── chapters.ts            the list of chapters (one line per tab)
-│       └── 01-hooks/
-│           ├── Hooks.tsx          the Part 1 page, one section per topic
-│           ├── Reducer.tsx        Topic 1: useReducer with typed actions
-│           ├── Context.tsx        Topic 2: useContext with types
-│           ├── Memo.tsx           Topic 3: useMemo, useCallback, memo, steady context values
-│           ├── Custom.tsx         Topic 4: demo page for custom hooks
-│           ├── useLocalStorage.ts Topic 4: useState that survives a reload
-│           └── useDebounce.ts     Topic 4: value that updates after you stop typing
+│       ├── chapters.ts            the list of chapters (one line per route and nav link)
+│       ├── 01-hooks/
+│       │   ├── Hooks.tsx          the Part 1 page, one section per topic
+│       │   ├── Reducer.tsx        Topic 1: useReducer with typed actions
+│       │   ├── Context.tsx        Topic 2: useContext with types
+│       │   ├── Memo.tsx           Topic 3: useMemo, useCallback, memo, steady context values
+│       │   ├── Custom.tsx         Topic 4: demo page for custom hooks
+│       │   ├── useLocalStorage.ts Topic 4: useState that survives a reload
+│       │   └── useDebounce.ts     Topic 4: value that updates after you stop typing
+│       └── 02-router/
+│           ├── Routing.tsx        the Part 2 page, one section per topic
+│           └── Basics.tsx         Topic 1: routes, links, layout, navigate
 ├── package.json
 ├── tsconfig.json
 └── README.md
@@ -164,6 +192,7 @@ react-core-router/
 ## Run the app
 
 Needs Node 22.22 or newer (React Router v8).
+Each chapter has its own URL: /hooks and /router.
 
 ```bash
 npm install

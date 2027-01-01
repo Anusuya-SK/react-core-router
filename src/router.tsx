@@ -38,6 +38,7 @@ export const router = createBrowserRouter([
       // index: true = "the address is exactly /". There is no page for /, so
       // <Navigate> sends the visitor on to /hooks. `replace` swaps the history
       // entry, so the Back button does not bounce them back to / again.
+      // just `replace` is the same as `replace={true}`
       { index: true, element: <Navigate to="/hooks" replace /> },
       ...chapterRoutes,
       // "*" matches anything the routes above did not.
