@@ -1,18 +1,16 @@
 // ============================================================
-// ORDER OF EVENTS (3 of 4): App.tsx, the outer frame
+// ORDER OF EVENTS (3 of 7): App.tsx, the outer frame
 //
-// The router found a match, and App is the outer part of it.
+// The router found a match, and App is the outermost part of it.
 // App runs and draws two things:
 //   1. The nav: one <NavLink> per chapter. NavLink changes the address bar
 //      WITHOUT reloading, and tells us if it is the current page (isActive).
 //   2. <Outlet />: an empty slot. The router puts the matching inner
 //      page here (Hooks, Routing or NotFound).
 //
-// When you click another link, App stays. Only what is inside
-// <Outlet /> changes.
+// When you click another link, App stays. Only what is inside <Outlet /> changes.
 //
-// Previous: router.tsx   |   Next: the page inside the Outlet,
-// for example workbook/02-router/Routing.tsx
+// Previous: router.tsx   |   Next: the chapter page inside the Outlet (Routing.tsx)
 // ============================================================
 import { NavLink, Outlet } from "react-router";
 import { CHAPTERS } from "./workbook/chapters.ts";
