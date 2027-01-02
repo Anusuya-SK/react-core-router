@@ -22,7 +22,8 @@ After this: a separate project repo, **tv-show-explorer** (search, routing, cach
   - Topic 4: custom hooks, `useLocalStorage` and `useDebounce`
 - Part 2: React Router
   - Topic 1: routes, links, layout and `useNavigate` (done)
-  - Topic 2: nested routes and params (next)
+  - Topic 2: nested routes, params and search params (done)
+  - Topic 3: protected routes (next)
 
 ## Key points
 
@@ -107,6 +108,35 @@ After this: a separate project repo, **tv-show-explorer** (search, routing, cach
 
 </details>
 
+<details>
+<summary>Part 2, Topic 2: nested routes and params</summary>
+
+- Routes can go inside other routes. `children` means "these go inside the parent". The parent needs an `<Outlet />` where the matching child appears.
+- Here there are three levels, each with its own `<Outlet />`: `App` holds the chapter, `Nested` holds `ShowsLayout`, and `ShowsLayout` holds `ShowsIndex` or `ShowDetail`.
+- A part of a path that starts with a colon is a variable. `path: ":showId"` matches `/2`, `/99` and `/abc`.
+- `useParams<"showId">()` reads it. The name in the angle brackets must match the path, and a misspelt name is a compile error.
+- Params are always text, and any of them may be missing. TypeScript types them as `string | undefined`, so convert with `Number(showId)` and handle the "not found" case.
+- `useSearchParams()` reads and writes the `?q=dark` part of the address. `searchParams.get("q")` is `string | null`, because the key may not be there.
+- Path param says which thing (`/shows/2`). Search param says how to show it (`?q=dark`). Use search params for filters and search text, so a reload or a shared link looks the same.
+- `setSearchParams({}, { replace: true })` with an empty object removes `?q=` from the address. `replace` stops every key press from adding a history entry.
+- Relative links: `to="shows"` is added to the current route, and `to=".."` goes one route up. `NavLink` can take an object, `{ pathname, search }`, to keep the filter when you click a show.
+- An index route (`index: true`) is what shows at the parent's exact path. An index route cannot have `children`, and TypeScript reports that.
+- TypeScript cannot see the route table, so a param name that does not match the path, or a link to a show that is not in the data, only fails in the browser.
+
+- How the pages nest for `/router/shows/3`: each level's `<Outlet />` holds the next one.
+
+  ```
+  App
+  └─ nav + <Outlet>
+     └─ Routing
+        └─ Topic 2 section
+           └─ Nested: links + <Outlet>
+              └─ ShowsLayout: search + list + <Outlet>
+                 └─ ShowDetail: "Dark"
+  ```
+
+</details>
+
 ## React performance hooks: quick reference
 
 ### Overview
@@ -167,7 +197,7 @@ React, TypeScript, Vite, ESLint. Router, React Router 8, TanStack Query and Tail
 react-core-router/
 ├── src/
 │   ├── main.tsx                   app entry: starts the router (RouterProvider)
-│   ├── router.tsx                 route table: URL -> page
+│   ├── router.tsx                 route table: URL -> page (chapters can have child routes)
 │   ├── App.tsx                    layout: nav links + <Outlet />
 │   ├── NotFound.tsx               page for the "*" route
 │   ├── index.css                  template styles
@@ -183,7 +213,11 @@ react-core-router/
 │       │   └── useDebounce.ts     Topic 4: value that updates after you stop typing
 │       └── 02-router/
 │           ├── Routing.tsx        the Part 2 page, one section per topic
-│           └── Basics.tsx         Topic 1: routes, links, layout, navigate
+│           ├── Basics.tsx         Topic 1: routes, links, layout, navigate
+│           ├── Nested.tsx         Topic 2: nested routes and params (section page)
+│           ├── Shows.tsx          Topic 2: ShowsLayout, ShowsIndex, ShowDetail
+│           ├── showsData.ts       Topic 2: the demo data
+│           └── routes.tsx         Topic 2: child routes for /router/...
 ├── package.json
 ├── tsconfig.json
 └── README.md
