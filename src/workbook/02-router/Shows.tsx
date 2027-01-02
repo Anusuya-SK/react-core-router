@@ -21,7 +21,13 @@
 //
 // These are connected to URLs in routes.tsx.
 
-import { NavLink, Outlet, useSearchParams } from "react-router";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useParams,
+  useSearchParams,
+} from "react-router";
 import { SHOWS } from "./showsData.ts";
 
 // The outer part: a search box and the list. <Outlet /> is where the
@@ -83,5 +89,32 @@ export function ShowsIndex() {
 
 // Shown at /router/shows/:showId
 export function ShowDetail() {
-  return <p>ShowDetail</p>;
+  // Everything in the address is text, and any part may be missing, so
+  // TypeScript types showId as string | undefined. The "showId" in useParams<"showId">
+  // must match the path ":showId" in routes.tsx. A misspelt name here is a compile error.
+  const { showId } = useParams<"showId">();
+
+  // Number("2") is 2, Number("abc") is NaN, Number(undefined) is NaN.
+  // NaN matches no show, so an unknown id falls through to "not found".
+  const show = SHOWS.find((s) => s.id === Number(showId));
+
+  if (!show) {
+    return (
+      <div>
+        <p>No show with id "{showId}".</p>
+        <Link to="..">Back to the list</Link>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <h4>{show.title}</h4>
+      <p>
+        {show.year} · {show.genre}
+      </p>
+      {/* ".." means "one route up": from shows/:showId back to shows */}
+      <Link to="..">Close</Link>
+    </div>
+  );
 }
