@@ -12,7 +12,7 @@ export interface Chapters {
   title: string;
   Component: ComponentType;
   // routes that go inside this chapter's page (the page needs an <Outlet />)
-  children?: RouteObject;
+  children?: RouteObject[];
 }
 
 // `as const satisfies` keeps the exact ids ("hooks"), and still checks the shape of each entry

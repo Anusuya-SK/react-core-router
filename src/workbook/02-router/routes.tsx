@@ -18,7 +18,7 @@ import { ShowDetail, ShowsIndex, ShowsLayout } from "./Shows.tsx";
 
 export const routingChildren: RouteObject[] = [
   {
-    path: "/shows",
+    path: "shows",
     Component: ShowsLayout,
     children: [
       { index: true, Component: ShowsIndex },
